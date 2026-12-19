@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Nusa Lentera: eksplorasi desa pesisir Nusantara 3D interaktif dengan siklus siang–malam. Final Project Grafika Komputer."
+    />
+    <meta name="theme-color" content="#0b1320" />
+    <title>Nusa Lentera</title>
+    <!-- CSS dimuat dari sini (bukan dari JavaScript) supaya layar pembuka langsung tampil rapi. -->
+    <link rel="stylesheet" href="/src/ui/styles.css" />
+  </head>
+  <body class="before-start loading">
+    <!-- Kanvas WebGL, HUD, panel info, dan minimap diisi oleh src/App.js. -->
+    <div id="app"></div>
+
+    <!-- Layar pembuka. Ditulis sebagai HTML statis agar tampil sebelum JavaScript selesai diunduh;
+         progres dan tombolnya diatur src/ui/StartScreen.js. -->
+    <main id="start-screen" class="start-screen">
+      <section class="start-card">
+        <p class="start-eyebrow">Final Project Grafika Komputer (D)</p>
+        <h1>Nusa Lentera</h1>
+        <p class="start-tagline">Eksplorasi desa pesisir Nusantara 3D interaktif dengan siklus siang–malam</p>
+        <p class="start-story">
+          Senja hampir tiba. Jelajahi pulau, lalu nyalakan <strong>8 lentera</strong> desa supaya mercusuar kembali bersinar.
+        </p>
+
+        <dl class="start-controls for-mouse">
+          <div><dt><kbd>Seret</kbd> <kbd>Scroll</kbd></dt><dd>Memutar dan zoom kamera</dd></div>
+          <div><dt><kbd>Klik</kbd> objek</dt><dd>Info, matriks, dan gizmo transformasi</dd></div>
+          <div><dt><kbd>C</kbd></dt><dd>Ganti kamera: Jelajah, Penjaga, Tur</dd></div>
+          <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <kbd>E</kbd></dt><dd>Berjalan dan menyalakan lentera</dd></div>
+          <div><dt><kbd>G</kbd></dt><dd>Mode Edukasi: wireframe, normal, helper lampu</dd></div>
+          <div><dt><kbd>H</kbd></dt><dd>Bantuan lengkap</dd></div>
+        </dl>
+        <dl class="start-controls for-touch">
+          <div><dt>Satu jari, cubit</dt><dd>Memutar dan zoom kamera</dd></div>
+          <div><dt>Ketuk objek</dt><dd>Info dan matriks transformasi</dd></div>
+          <div><dt>Ketuk “Kamera”</dt><dd>Ganti mode Jelajah, Penjaga, Tur</dd></div>
+          <div><dt>Joystick, tombol E</dt><dd>Berjalan dan menyalakan lentera</dd></div>
+        </dl>
+
+        <div class="start-progress" role="progressbar" aria-label="Progres memuat" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span class="start-progress-fill"></span>
+        </div>
+        <p class="start-status" role="status">Memuat program…</p>
+
+        <div class="start-actions">
+          <button type="button" class="start-button" disabled>Mulai</button>
+          <button type="button" class="start-help" disabled>Bantuan</button>
+        </div>
+        <p class="start-author">Faizal Aldy Armiriawan · 5025231266</p>
+      </section>
+    </main>
+
+    <noscript>
+      <p class="start-noscript">Aplikasi ini membutuhkan JavaScript dan WebGL 2. Aktifkan JavaScript lalu muat ulang halaman.</p>
+    </noscript>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

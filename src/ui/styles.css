@@ -1,0 +1,1449 @@
+/* Gaya Nusa Lentera.
+   Semua panel memakai warna gelap semitransparan yang sama, dan teksnya terang, supaya terbaca di atas langit siang
+   maupun malam dan tetap jelas di proyektor yang pucat. Rasio kontras terhadap latar terburuk (langit putih di balik
+   panel) dicatat di docs/catatan-pengembangan.md. */
+:root {
+  --bg: #0b1320;
+  --panel: rgba(11, 19, 32, 0.84);
+  --panel-strong: rgba(11, 19, 32, 0.92);
+  --raised: rgba(45, 58, 80, 0.95); /* tombol di atas panel */
+  --text: #f8fafc;
+  --muted: #bcc8d8;
+  --accent: #ffd27a; /* cahaya lentera */
+  --good: #86efac;
+  --warn: #fda4a4;
+  --line: rgba(241, 245, 249, 0.26);
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --mono: ui-monospace, Menlo, Consolas, monospace;
+
+  --gui-space: 290px; /* panel Pengaturan: lebar 260 px + jarak 15 px dari tepi + celah 15 px */
+  --stats-space: 0px; /* ruang untuk grafik FPS di kiri bawah bila ditampilkan */
+  --minimap-space: 0px; /* tinggi pojok kanan bawah yang dipakai minimap; diisi Minimap.js */
+}
+
+body.stats-on {
+  --stats-space: 56px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color: var(--text);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 5px;
+  border: 1px solid rgba(241, 245, 249, 0.55);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.86em;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+}
+
+kbd + kbd {
+  margin-left: 2px;
+}
+
+.icon {
+  display: block;
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+}
+
+/* Petunjuk yang berbeda untuk mouse dan layar sentuh. Perangkat sentuh tidak punya keyboard, jadi label
+   tombol seperti C dan H di dalam tombol layar juga disembunyikan. */
+@media not all and (pointer: coarse) {
+  .for-touch {
+    display: none !important;
+  }
+}
+
+@media (pointer: coarse) {
+  .for-mouse,
+  button kbd {
+    display: none !important;
+  }
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  transition: opacity 0.9s;
+}
+
+#app canvas {
+  display: block;
+  touch-action: none; /* gestur sentuh ditangani OrbitControls, bukan oleh browser */
+}
+
+/* Selama memuat, kanvas belum berisi gambar. Setelah siap, pulau muncul perlahan di belakang judul. */
+body.loading #app {
+  opacity: 0;
+}
+
+/* Sebelum Mulai ditekan hanya pulau dan layar pembuka yang terlihat. */
+.hud,
+.minimap-frame,
+.lil-gui.root {
+  transition: opacity 0.6s 0.2s;
+}
+
+body.before-start .hud,
+body.before-start .minimap-frame,
+body.before-start .lil-gui.root,
+body.before-start .stats-panel,
+body.before-start .edu-labels {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* ---------- Layar pembuka ---------- */
+.start-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1100; /* di atas panel lil-gui (1001) */
+  display: flex;
+  align-items: center;
+  padding: 24px clamp(20px, 5vw, 72px);
+  overflow-y: auto;
+  background: linear-gradient(90deg, rgba(7, 12, 22, 0.94) 0%, rgba(7, 12, 22, 0.86) 32%, rgba(7, 12, 22, 0.4) 58%, rgba(7, 12, 22, 0) 82%);
+  transition: opacity 0.65s;
+}
+
+.start-screen.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.start-screen[hidden] {
+  display: none;
+}
+
+.start-card {
+  width: min(430px, 100%);
+  margin: auto 0; /* tetap bisa digulir ke atas bila kartu lebih tinggi dari layar */
+}
+
+.start-card p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.start-eyebrow {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.start-card h1 {
+  margin: 6px 0 8px;
+  font-size: clamp(40px, 5.6vw, 62px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+.start-tagline {
+  font-size: 17px;
+}
+
+.start-story {
+  padding-top: 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.start-story strong {
+  color: var(--accent);
+}
+
+.start-controls {
+  display: grid;
+  gap: 7px;
+  margin: 18px 0;
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.start-controls > div {
+  display: grid;
+  grid-template-columns: 138px 1fr;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.start-controls dt {
+  white-space: nowrap;
+}
+
+.start-controls dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+.start-progress {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(241, 245, 249, 0.2);
+}
+
+.start-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease-out;
+}
+
+.start-card .start-status {
+  min-height: 1.5em;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.start-screen.failed .start-status {
+  margin: 0 0 18px;
+  color: var(--warn);
+}
+
+.start-screen.failed .start-progress {
+  display: none;
+}
+
+.start-actions {
+  display: flex;
+  gap: 10px;
+  margin: 16px 0 18px;
+}
+
+.start-actions button {
+  padding: 11px 22px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--raised);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.3s;
+}
+
+.start-actions button:hover {
+  background: rgba(66, 82, 108, 0.95);
+}
+
+.start-actions .start-button {
+  min-width: 132px;
+  border-color: transparent;
+  background: var(--accent);
+  color: #1c1403;
+  font-weight: 700;
+}
+
+.start-actions .start-button:hover {
+  background: #ffe0a3;
+}
+
+.start-actions button:disabled {
+  opacity: 0.4;
+  cursor: progress;
+}
+
+.start-screen.failed .start-actions {
+  display: none;
+}
+
+.start-card .start-author {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.start-noscript {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 1200;
+  margin: 0;
+  padding: 16px 24px;
+  background: #7f1d1d;
+  text-align: center;
+}
+
+/* ---------- HUD ---------- */
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none; /* klik diteruskan ke kanvas */
+  font-size: 14px;
+}
+
+.hud-top {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: calc(100vw - 12px - var(--gui-space)); /* tidak sampai ke panel Pengaturan */
+}
+
+.hud-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hud-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hud-chip strong {
+  color: var(--accent);
+}
+
+.hud-brand {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.hud-phase-icon {
+  color: var(--accent);
+}
+
+/* Lebar tetap supaya chip di sebelahnya tidak bergeser saat angkanya berubah. */
+.hud-fps strong {
+  min-width: 1.2em;
+  text-align: right;
+}
+
+.hud-fps.low strong {
+  color: var(--warn);
+}
+
+/* Penanda Mode Hemat di samping angka FPS. */
+.hud-saver {
+  display: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(134, 239, 172, 0.16);
+  color: var(--good);
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.hud-fps.saver .hud-saver {
+  display: inline-block;
+}
+
+/* Tombol di HUD bisa diklik atau diketuk. */
+button.hud-chip {
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 0.2s;
+}
+
+button.hud-chip:hover {
+  background: rgba(45, 58, 80, 0.95);
+}
+
+/* Progres misi: satu kotak untuk setiap lentera. */
+.hud-cells {
+  display: flex;
+  gap: 3px;
+  margin-left: 4px;
+}
+
+.hud-cells i {
+  width: 11px;
+  height: 14px;
+  border: 1px solid rgba(241, 245, 249, 0.5);
+  border-radius: 3px;
+  transition: background 0.4s, border-color 0.4s, box-shadow 0.4s;
+}
+
+.hud-cells i.lit {
+  border-color: #ffc23d;
+  background: #ffc23d;
+  box-shadow: 0 0 7px rgba(255, 194, 61, 0.75);
+}
+
+.hud-progress.done strong {
+  color: var(--good);
+}
+
+/* Pesan singkat di bawah baris chip. */
+.hud-toast {
+  max-width: 460px;
+  padding: 8px 13px;
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  line-height: 1.45;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.hud-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Pesan singkat tampil di atas panel info (panel info dibuat setelah HUD, jadi tanpa ini pesan tertutup). */
+.hud-toast {
+  position: relative;
+  z-index: 2;
+}
+
+/* Baris kedua HUD: progres misi dan, di Mode Edukasi, statistik renderer. */
+.hud-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* Statistik renderer (Mode Edukasi): judul di kolom pertama, lalu delapan pasangan nama–angka dalam dua baris.
+   Urutan pasangan: draw call, program, segitiga, geometri, garis, tekstur, titik, alat bantu. grid-auto-flow column
+   mengisi kolom dari atas ke bawah, jadi baris atas berisi isi gambar satu frame dan baris bawah isi memori GPU. */
+.hud-stats {
+  display: none;
+  grid-template-rows: auto auto;
+  grid-auto-flow: column;
+  column-gap: 16px;
+  row-gap: 1px;
+  align-items: baseline;
+  padding: 6px 12px 7px;
+  background: var(--panel-strong); /* label lampu dan garis bantu di belakangnya tidak ikut terbaca */
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.hud-stats.show {
+  display: grid;
+}
+
+.hud-stats-title {
+  grid-row: 1 / span 2;
+  align-self: center;
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hud-stats-title span {
+  display: block; /* dua baris: "Renderer" dan "per frame" */
+}
+
+.hud-stat {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+}
+
+/* Ponsel tegak: panel info yang terbuka memakai tempat chip statistik; chip muncul lagi saat panel ditutup. */
+@media (max-width: 540px) {
+  body.info-open .hud-stats {
+    display: none;
+  }
+}
+
+/* Ponsel: dua pasangan per baris, judul di atas. */
+@media (max-width: 640px) {
+  .hud-stats {
+    grid-template-rows: none;
+    grid-template-columns: auto auto;
+    grid-auto-flow: row;
+  }
+
+  .hud-stats-title {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+
+  .hud-stats-title span {
+    display: inline;
+  }
+}
+
+/* ---------- Label helper Mode Edukasi: diletakkan App di titik 3D yang diproyeksikan ke layar ---------- */
+.edu-labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.edu-label {
+  position: absolute;
+  left: 0;
+  top: -6px; /* sedikit di atas titiknya */
+  padding: 2px 7px;
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  background: rgba(11, 19, 32, 0.8);
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.edu-label.hidden {
+  display: none;
+}
+
+/* Petunjuk kontekstual dan tombol Bantuan. Saat panel info terbuka, keduanya dipusatkan di antara
+   panel info (kiri) dan minimap (kanan). */
+.hud-bottom {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+body.info-open .hud-bottom {
+  left: 330px;
+  right: 215px;
+}
+
+.hud-prompt {
+  max-width: min(560px, calc(100vw - 430px)); /* tidak sampai ke minimap */
+  min-width: 190px;
+  padding: 8px 17px;
+  border: 1px solid rgba(255, 210, 122, 0.6);
+  border-radius: 18px;
+  background: var(--panel-strong);
+  box-shadow: var(--shadow);
+  font-size: 15px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.hud-prompt.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hud-help-top {
+  display: none;
+}
+
+/* Pesan besar saat misi selesai, di atas petunjuk. */
+.hud-banner {
+  width: min(460px, 100%);
+  padding: 16px 24px;
+  border: 1px solid rgba(255, 210, 122, 0.65);
+  border-radius: 14px;
+  background: var(--panel-strong);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  transition: opacity 0.4s, transform 0.4s;
+}
+
+.hud-banner.show {
+  opacity: 1;
+  transform: none;
+}
+
+.hud-banner-title {
+  color: var(--accent);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.hud-banner-sub {
+  margin-top: 6px;
+  line-height: 1.45;
+}
+
+/* ---------- Grafik FPS (stats.js), kiri bawah, ditampilkan lewat panel Performa ---------- */
+.stats-panel {
+  position: absolute !important;
+  left: 8px !important;
+  top: auto !important;
+  bottom: 8px;
+  display: none;
+}
+
+body.stats-on .stats-panel {
+  display: block;
+}
+
+/* ---------- Minimap: bingkai di atas area kanvas yang digambar kamera ortografis ---------- */
+.minimap-frame {
+  position: absolute;
+  border: 2px solid rgba(241, 245, 249, 0.85);
+  border-radius: 6px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+.minimap-frame.hidden {
+  display: none;
+}
+
+.minimap-north {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+/* ---------- Panel info objek terpilih, kiri bawah ---------- */
+.info-panel {
+  position: absolute;
+  left: 12px;
+  bottom: calc(14px + var(--stats-space));
+  width: min(306px, calc(100vw - 24px));
+  max-height: calc(100% - 150px - var(--stats-space));
+  overflow-y: auto;
+  padding: 11px 13px 13px;
+  border-radius: 10px;
+  background: var(--panel-strong);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  font-size: 12.5px;
+  line-height: 1.45;
+  pointer-events: auto;
+}
+
+.info-panel.hidden,
+.info-panel .hidden {
+  display: none;
+}
+
+/* Bilah gulir tipis yang selalu tampil (macOS menyembunyikan bilah gulir bawaan), supaya terlihat bahwa
+   panel info masih berisi baris di bawah, misalnya tombol gizmo saat Mode Edukasi di layar 720 px.
+   Bentuknya sama dengan bilah gulir panel Pengaturan buatan lil-gui. */
+.info-panel::-webkit-scrollbar,
+.help-body::-webkit-scrollbar,
+.bench-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.info-panel::-webkit-scrollbar-thumb,
+.help-body::-webkit-scrollbar-thumb,
+.bench-body::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: rgba(120, 140, 175, 0.75);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .info-panel,
+  .help-body,
+  .bench-body {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(120, 140, 175, 0.75) transparent;
+  }
+}
+
+/* Chip statistik Mode Edukasi menambah satu baris di kiri atas. */
+body.edu-stats .info-panel {
+  max-height: calc(100% - 200px - var(--stats-space));
+}
+
+/* Layar lebar: pesan singkat bergeser ke kanan panel info yang sedang terbuka supaya tetap terbaca. */
+@media (min-width: 900px) {
+  body.info-open .hud-toast {
+    margin-left: 314px;
+  }
+}
+
+.info-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.info-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.info-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.info-close {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.info-desc {
+  margin: 6px 0;
+}
+
+.info-tech summary {
+  color: #8fdcff;
+  cursor: pointer;
+}
+
+.info-tech p {
+  margin: 4px 0 6px;
+  color: #d8e1ec;
+}
+
+.info-extra {
+  margin: 4px 0 6px;
+  color: #fde68a;
+}
+
+.info-trs {
+  width: 100%;
+  margin: 4px 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.info-trs th {
+  padding: 1px 4px 1px 0;
+  color: var(--muted);
+  font-weight: 600;
+  text-align: left;
+}
+
+.info-trs td {
+  padding: 1px 2px;
+  font: 12px/1.4 var(--mono);
+  text-align: right;
+}
+
+/* Warna sumbu sama dengan gizmo: x merah, y hijau, z biru. */
+.info-trs td[data-axis='x'] {
+  color: #fcaeae;
+}
+
+.info-trs td[data-axis='y'] {
+  color: #95f2b6;
+}
+
+.info-trs td[data-axis='z'] {
+  color: #a5ccff;
+}
+
+.info-matrix-title {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.info-matrix {
+  margin: 2px 0 8px;
+  padding: 6px 8px;
+  overflow-x: auto;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.38);
+  font: 11.5px/1.45 var(--mono);
+  white-space: pre;
+}
+
+.info-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.info-actions button {
+  flex: 1 1 auto;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--raised);
+  cursor: pointer;
+}
+
+.info-actions button:hover {
+  background: rgba(66, 82, 108, 0.95);
+}
+
+.info-actions button.active {
+  border-color: #fbbf24;
+  background: #92400e;
+}
+
+.info-actions kbd {
+  margin-left: 2px;
+  min-width: 0;
+}
+
+.info-note {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-style: italic;
+}
+
+/* Mode Edukasi: tab matriks M, V, P, P·V·M dan perjalanan titik pivot. */
+.info-tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.info-tabs button {
+  flex: 1 1 0;
+  padding: 3px 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--raised);
+  font: 600 12px/1.3 var(--mono);
+  cursor: pointer;
+}
+
+.info-tabs button:hover {
+  background: rgba(66, 82, 108, 0.95);
+}
+
+.info-tabs button.active {
+  border-color: #fbbf24;
+  background: #92400e;
+}
+
+.info-pipe {
+  margin: 2px 0 0;
+}
+
+.info-pipe tr:first-child th {
+  text-align: right;
+}
+
+.info-pipe td {
+  font-size: 11.5px;
+}
+
+.info-pipe th[data-axis='x'] {
+  color: #fcaeae;
+}
+
+.info-pipe th[data-axis='y'] {
+  color: #95f2b6;
+}
+
+.info-pipe th[data-axis='z'] {
+  color: #a5ccff;
+}
+
+.info-pipe-note {
+  margin: 2px 0 8px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.info-geometry {
+  margin: 0 0 8px;
+  padding: 5px 8px;
+  border-left: 3px solid #22d3ee;
+  border-radius: 4px;
+  background: rgba(34, 211, 238, 0.09);
+  font: 11.5px/1.45 var(--mono);
+  white-space: pre-line;
+}
+
+/* ---------- Panel Pengaturan (lil-gui): warna disamakan dengan panel lain ---------- */
+.lil-gui {
+  --background-color: transparent;
+  --text-color: var(--text);
+  --title-background-color: rgba(255, 255, 255, 0.07);
+  --title-text-color: var(--text);
+  --widget-color: rgba(84, 100, 128, 0.6);
+  --hover-color: rgba(106, 124, 156, 0.75);
+  --focus-color: rgba(120, 140, 175, 0.85);
+  --number-color: var(--accent);
+  --string-color: var(--accent);
+  --font-size: 12px;
+  --input-font-size: 12px;
+  --widget-height: 21px;
+  --name-width: 49%;
+  --widget-border-radius: 4px;
+}
+
+.lil-gui.root {
+  border-radius: 0 0 10px 10px;
+  background: var(--panel-strong);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+/* Panel berhenti di atas minimap. Grup yang tetap tidak muat digulir di dalam panel (lil-gui sudah membuat
+   isi panel bisa digulir; batas bawaannya hanya 100% tinggi layar). */
+.lil-gui.root.autoPlace {
+  max-height: calc(100% - var(--minimap-space));
+}
+
+.lil-gui.root > .title {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+/* Slider jam: angkanya ditulis di label ("Jam 16.45"), jadi kolom angka desimalnya tidak dipakai. */
+.lil-gui .controller.slider-only input {
+  display: none;
+}
+
+.lil-gui .controller.slider-only .name strong {
+  color: var(--accent);
+}
+
+/* Baris keterangan (draw call, segitiga, seed) bukan kontrol mati, jadi tidak diredupkan. */
+.lil-gui .controller.readout {
+  opacity: 1;
+}
+
+.lil-gui .controller.readout input {
+  background: none;
+  color: var(--text);
+  text-align: right;
+}
+
+/* ---------- Bantuan (H) ---------- */
+.help {
+  width: min(980px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(11, 19, 32, 0.96);
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+  color: var(--text);
+  font-size: 13.5px;
+}
+
+.help::backdrop {
+  background: rgba(4, 8, 16, 0.55);
+}
+
+.help-box {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+
+.help-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.help-head h2 {
+  margin: 0;
+  color: var(--accent);
+  font-size: 20px;
+}
+
+.help-close {
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  cursor: pointer;
+}
+
+.help-close:hover {
+  background: rgba(66, 82, 108, 0.95);
+}
+
+.help-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 24px;
+  padding: 12px 18px 16px;
+  overflow-y: auto;
+}
+
+.help-controls table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.35;
+}
+
+.help-controls th,
+.help-controls td {
+  padding: 3.5px 10px 3.5px 0;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.help-controls thead th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.help-group th {
+  padding-top: 9px;
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.help-group + tr td {
+  padding-top: 6px;
+}
+
+.help-keys {
+  white-space: nowrap;
+}
+
+.help-controls td.help-touch {
+  color: var(--muted);
+}
+
+.help-side h3 {
+  margin: 6px 0;
+  color: var(--accent);
+  font-size: 14px;
+}
+
+.help-mission {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+
+.help-mission li + li {
+  margin-top: 3px;
+}
+
+.help-legend {
+  display: grid;
+  gap: 5px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.help-legend li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  line-height: 1.3;
+}
+
+.help-legend .icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+
+.help-tip {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.help-tip strong {
+  color: var(--text);
+}
+
+/* ---------- Hasil uji performa (panel Performa) ---------- */
+.bench {
+  width: min(860px, calc(100vw - 32px));
+}
+
+.bench-body {
+  padding: 12px 18px 16px;
+  overflow-y: auto;
+}
+
+.bench-env {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.bench-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.bench-table th,
+.bench-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.bench-table th:first-child {
+  padding-left: 0;
+  text-align: left;
+  white-space: normal;
+}
+
+.bench-table thead th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bench-table tbody th {
+  font-weight: 600;
+}
+
+.bench-table td span {
+  color: var(--muted);
+}
+
+.bench-table tr.low td:nth-child(2) {
+  color: var(--warn);
+}
+
+.bench-table td:nth-child(2) {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.bench-note {
+  margin: 10px 0 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.bench-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.bench-actions button {
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  cursor: pointer;
+}
+
+.bench-actions button:hover {
+  background: rgba(66, 82, 108, 0.95);
+}
+
+.bench-actions .bench-copy {
+  border-color: rgba(255, 210, 122, 0.55);
+  color: var(--accent);
+}
+
+/* ---------- Kontrol sentuh Mode Penjaga: joystick kiri bawah, tombol aksi di atas minimap ---------- */
+.touch-ui {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none; /* hanya joystick dan tombol yang menerima sentuhan */
+}
+
+.touch-ui.show {
+  display: block;
+}
+
+.touch-stick,
+.touch-btn {
+  pointer-events: auto;
+  touch-action: none; /* browser tidak menggulir atau memperbesar halaman */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.touch-stick {
+  position: absolute;
+  left: 20px;
+  bottom: calc(26px + var(--stats-space));
+  width: 116px;
+  height: 116px;
+  border: 2px solid rgba(241, 245, 249, 0.45);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(241, 245, 249, 0.06) 0 54%, rgba(241, 245, 249, 0.16) 55% 100%);
+}
+
+.touch-stick.active {
+  border-color: rgba(255, 210, 122, 0.85);
+}
+
+.touch-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 50px;
+  height: 50px;
+  margin: -25px 0 0 -25px;
+  border-radius: 50%;
+  background: rgba(255, 210, 122, 0.85);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+/* Jarak dari bawah diatur App agar tepat di atas minimap. */
+.touch-buttons {
+  position: absolute;
+  right: 16px;
+  bottom: 175px;
+  display: flex;
+  gap: 10px;
+}
+
+.touch-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 2px solid rgba(255, 210, 122, 0.7);
+  border-radius: 50%;
+  background: var(--panel);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.touch-btn.pressed {
+  background: rgba(255, 210, 122, 0.9);
+  color: var(--bg);
+}
+
+.touch-key {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.touch-label {
+  margin-top: 3px;
+  font-size: 9px;
+  letter-spacing: 0.02em;
+}
+
+/* Saat joystick tampil, panel info naik agar tidak menutupinya. */
+body.touch-active .info-panel {
+  bottom: calc(156px + var(--stats-space));
+  max-height: calc(100% - 290px - var(--stats-space));
+}
+
+/* ---------- Jendela sedang (≤ 900 px): nama aplikasi disembunyikan, bantuan satu kolom ---------- */
+@media (max-width: 900px) {
+  .hud-brand {
+    display: none;
+  }
+
+  .help-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .help-legend {
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  }
+}
+
+/* ---------- Layar sempit (≤ 640 px): layar pembuka di bawah, tombol Bantuan pindah ke atas ---------- */
+@media (max-width: 640px) {
+  .start-screen {
+    align-items: flex-end;
+    padding: 20px;
+    background: linear-gradient(0deg, rgba(7, 12, 22, 0.95) 0%, rgba(7, 12, 22, 0.9) 58%, rgba(7, 12, 22, 0.35) 82%, rgba(7, 12, 22, 0) 100%);
+  }
+
+  .start-card {
+    width: 100%;
+    margin: auto 0 0;
+  }
+
+  .hud-help-top {
+    display: flex;
+  }
+
+  .hud-help-bottom {
+    display: none;
+  }
+
+  .hud-prompt {
+    max-width: calc(100vw - 32px);
+  }
+
+  /* Petunjuk naik ke atas minimap. Saat panel info terbuka, petunjuk disembunyikan App. */
+  .hud-bottom,
+  body.info-open .hud-bottom {
+    left: 16px;
+    right: 16px;
+    bottom: 172px;
+  }
+
+  body.touch-active .hud-bottom {
+    bottom: 244px;
+  }
+}
+
+/* ---------- Ponsel tegak atau mendatar: panel Pengaturan mulai terlipat dan judulnya dipersempit ---------- */
+@media (max-width: 540px), (max-height: 480px) {
+  .lil-gui.root.closed {
+    width: 118px;
+  }
+
+  /* Di ponsel panel ini terbuka di atas panel info, jadi latarnya dibuat lebih pekat. */
+  .lil-gui.root:not(.closed) {
+    background: rgba(11, 19, 32, 0.97);
+  }
+
+  /* Ruang di atas minimap terlalu sempit untuk panel, jadi panel yang dibuka boleh menutupi minimap. */
+  .lil-gui.root.autoPlace {
+    max-height: 100%;
+  }
+}
+
+/* ---------- Ponsel tegak (≤ 540 px) ---------- */
+@media (max-width: 540px) {
+
+  .hud-top {
+    max-width: calc(100vw - 24px);
+  }
+
+  /* Baris pertama: jam dan FPS. Jarak kanan FPS menyisakan tempat untuk judul panel Pengaturan, sehingga
+     chip lain turun ke baris kedua yang boleh memakai seluruh lebar layar. */
+  .hud-fps {
+    order: 1;
+    margin-right: 124px;
+  }
+
+  .hud-mode {
+    order: 2;
+  }
+
+  .hud-help-top {
+    order: 3;
+  }
+
+  .help {
+    font-size: 13px;
+  }
+
+  .help-keys {
+    white-space: normal;
+  }
+
+  /* Ponsel: kolom keyboard dan mouse tidak dipakai, jadi tabelnya cukup dua kolom. */
+  @media (pointer: coarse) {
+    .help-keys {
+      display: none;
+    }
+
+    .help-controls td.help-touch {
+      width: 42%;
+      color: var(--text);
+    }
+  }
+
+  /* Tombol sentuh berada di atas minimap (sampai ±230 px dari bawah), jadi panel info naik lagi. */
+  body.touch-active .info-panel {
+    bottom: 240px;
+    max-height: calc(100% - 360px);
+  }
+}
+
+/* ---------- Layar pendek: isi kartu judul dikurangi supaya tombol Mulai selalu terlihat ---------- */
+@media (max-height: 560px) {
+  .start-story {
+    display: none;
+  }
+}
+
+/* Ponsel mendatar. Ringkasan kontrol tetap bisa dibaca lewat tombol Bantuan. */
+@media (max-height: 480px) {
+  .start-screen {
+    padding-block: 14px;
+  }
+
+  .start-controls {
+    display: none;
+  }
+
+  .start-progress {
+    margin-top: 18px;
+  }
+
+  /* Panel info memakai tinggi yang ada: di kanan joystick, menggantikan petunjuk dan tombol Bantuan. */
+  .info-panel,
+  body.touch-active .info-panel {
+    bottom: 12px;
+    max-height: calc(100% - 104px);
+  }
+
+  body.touch-active .info-panel {
+    left: 150px;
+  }
+
+  body.info-open .hud-bottom {
+    display: none;
+  }
+}

@@ -1,0 +1,58 @@
+# Membangun proyek dengan Vite, lalu menerbitkan folder dist ke GitHub Pages.
+# Berjalan setiap ada push ke cabang main, atau manual dari tab Actions (tombol "Run workflow").
+# Syarat: Settings › Pages › Build and deployment › Source = "GitHub Actions".
+# Langkah lengkapnya ada di docs/panduan-git.md.
+name: Terbitkan ke GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Hanya satu penerbitan berjalan pada satu waktu; yang sedang berjalan tidak dibatalkan.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v5
+
+      - name: Pasang Node.js 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pasang dependensi sesuai package-lock.json
+        run: npm ci
+
+      - name: Build produksi
+        run: npm run build
+
+      - name: Siapkan GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Unggah folder dist
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Terbitkan
+        id: deployment
+        uses: actions/deploy-pages@v4

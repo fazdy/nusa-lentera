@@ -1,0 +1,13 @@
+# Dependensi dan hasil build (dibuat ulang dengan `npm install` dan `npm run build`)
+node_modules/
+dist/
+.vite/
+
+# Berkas sistem dan log
+.DS_Store
+*.log
+
+# Rekaman video demo disimpan di luar repositori karena ukurannya besar
+*.mov
+*.mp4
+*.webm
