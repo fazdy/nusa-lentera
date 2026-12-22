@@ -787,7 +787,48 @@ Catatan ini menjadi bahan README, PANDUAN-KODE, dan slide "Tantangan dan Solusi"
   pulau 14 detik), klik gong = berbunyi dan terpilih, `L` hanya di Mode Penjaga, `Esc` keluar dari tur.
 - Hitungan durasi: 794 kata narasi (NRP dihitung 10 kata), ±6,6 menit pada 2 kata per detik. Adegan pembuka semula
   25 detik untuk 56 kata, jadi dijadikan 30 detik; narasi Mode Edukasi dipangkas dari 101 menjadi 89 kata.
-- Pelengkap: versi singkat 2 menit untuk slide 15, kartu contekan satu baris per adegan, dan tabel penanganan masalah.
+- Pelengkap: versi singkat 2 menit untuk slide demo (slide 18 di PPT akhir), kartu contekan satu baris per adegan, dan tabel penanganan masalah.
+
+## Tahap 16: PPT dan naskah presentasi
+
+- Luaran: `Presentasi-Nusa-Lentera.pptx` (22 slide, 16:9, catatan pembicara di setiap slide) dan
+  `naskah-presentasi.md`. Keduanya disimpan di folder `Grafkom/`, di luar repositori, sama seperti `naskah-demo.md`.
+- Urutan mengikuti format presentasi dosen (judul dan anggota, latar belakang, analisis kebutuhan, desain sistem,
+  implementasi, hasil, evaluasi, kesimpulan, referensi). Tiga bagian yang diminta ditonjolkan: persyaratan minimum
+  (slide 5 ringkasan, slide 6 tabel tujuh unsur, slide 7–11 penerapannya), kompleksitas proyek (slide 12, grafik
+  batas minimal dibanding yang dicapai), dan bonus nilai (slide 13–16, satu slide per bonus). Demo langsung 2 menit di
+  slide 18 memakai versi singkat `naskah-demo.md`.
+- Desain: tema "Nusa Lentera" (navy malam, teal laut, aksen amber lentera), judul Cambria dan isi Calibri (keduanya
+  ada di Office), tiga layout (judul, konten terang, konten gelap), tujuh section, dan grafik asli PowerPoint untuk
+  kompleksitas dan FPS supaya angkanya bisa diubah langsung. Dibuat dengan pptxgenjs di folder sementara (tidak masuk
+  `package.json`).
+- Gambar: screenshot `docs/screenshot/` dipotong sesuai tempatnya. Gambar tambahan diambil dari situs GitHub Pages
+  (termuat tanpa galat): empat pulau seed 2026, 7, 4242, 31337 dan peragaan fisika kelapa (atap dan laut). Kode QR ke
+  situs dibuat dengan CoreImage bawaan macOS dan sudah dibaca ulang isinya.
+- Pemeriksaan:
+  - Berkas lolos validasi skema, dibuka di PowerPoint, diekspor ke PDF, lalu setiap slide diperiksa sebagai gambar.
+    Yang dibetulkan: judul rata kiri, label "viewport" yang bertabrakan dengan kotak NDC, teks modul yang terlipat,
+    gambar kartu kamera yang terlalu pendek, potongan gambar yang masih memuat HUD atau tombol Bantuan.
+  - Isi dicocokkan dengan kode: LatheGeometry hanya dipakai gong; MeshPhongMaterial dipakai anyaman bambu; debu dan
+    cipratan muncul saat kelapa jatuh; 10 objek beranimasi (karakter, kincir, mercusuar, perahu, burung, awan, pohon,
+    laut, lentera, gong); tombol kendali sama dengan jendela Bantuan; nomor tanya jawab sama dengan `PANDUAN-KODE.md`.
+  - Durasi: 14 menit 10 detik untuk 1.241 kata, paling cepat 1,9 kata per detik (slide 10). Cadangan ±50 detik.
+- Referensi di slide 21 ada tujuh (daftar rencana tanpa glMatrix, karena tidak dipakai). README hanya menyebut empat.
+- Rujukan nomor slide lama di `docs/hasil-uji.md` dan `docs/potongan-kode-shader.md` disesuaikan dengan PPT akhir.
+- Versi kedua (atas permintaan pengguna, 20 Desember 2026): `Presentasi-Nusa-Lentera-Rencana.pptx` (20 slide) dan
+  `naskah-presentasi-rencana.md`, mengikuti tabel rencana Bagian 11 slide demi slide, termasuk durasinya (total 14:00,
+  1.105 kata). Isi yang diminta rencana Tahap 16 butir 2 dan belum ada di versi 22 slide: kebutuhan fungsional dan
+  non-fungsional dipisah (dengan tabel perbandingan platform Bagian 3.2), diagram arsitektur modul, pohon scene graph dari
+  program yang berjalan, screenshot UI berlabel, potongan kode pendek (indeks atap, `phong.vert`, `phong.frag`), delapan
+  tekstur kanvas yang diambil langsung dari program, tabel F01–F20, dan daftar kompatibilitas. Video cadangan di slide 15
+  diganti `npm run preview` karena Tahap 15 tidak merekam video.
+- Koreksi pada versi 22 slide: slide 10 menyebut Phong untuk "anyaman bambu", padahal gedek (anyaman) memakai
+  MeshStandardMaterial. MeshPhongMaterial (`Materials.bamboo`) dipakai tiang lentera dan cadik perahu. Slide dan naskahnya
+  sudah dibetulkan.
+- Versi final (23 Desember 2026): `Presentasi-Nusa-Lentera_final.pptx` dan `.pdf` (21 slide) serta
+  `naskah-presentasi_final.md` (14:15), direvisi dari versi 20 slide. Ditambahkan slide 14 "Pemenuhan ketentuan" (7 unsur
+  minimum, 6 syarat kompleksitas, 4 bonus). Hasil uji Safari dan ponsel sungguhan dari Faizal dimasukkan ke slide 16–19,
+  dan saran "uji di ponsel dan Safari" diganti "ringankan Mode Edukasi" (26–33 FPS, `docs/hasil-uji.md` bagian 2).
 
 ## Catatan untuk tahap berikutnya
 
@@ -795,16 +836,19 @@ Catatan ini menjadi bahan README, PANDUAN-KODE, dan slide "Tantangan dan Solusi"
   tombol Pengaturan › Performa › Uji performa dengan charger terpasang, laptop dingin, jendela dimaksimalkan, dan tanpa
   tab lain yang menjalankan program ini. "Salin tabel" menghasilkan tabel Markdown untuk grafik slide Evaluasi. Safari bisa
   hanya menyebut GPU sebagai "Apple GPU".
-- Belum diuji sampai Tahap 13: ponsel sungguhan (`npm run dev -- --host`, lalu alamat "Network" dari Vite), Safari,
+- Safari dan ponsel sungguhan sudah dicoba lewat kode QR dan berjalan lancar (23 Desember 2026). Belum diuji:
   proyektor sungguhan, dan suara dengan telinga (gong, hujan, kembang api, benturan kelapa).
-- Git dan GitHub (Anda): ikuti `docs/panduan-git.md`. Setelah GitHub Pages hijau, tambahkan tautan situs di README.
+- Git dan GitHub sudah dikerjakan: repositori `fazdy/nusa-lentera`, situs `https://fazdy.github.io/nusa-lentera/`.
+  README sudah memuat tautan situs, dan baris `docs/naskah-demo.md` dihapus karena berkasnya di luar repositori
+  (23 Desember 2026).
 - Tanya jawab: pelajari `PANDUAN-KODE.md` bagian 2–5 dan coba jelaskan setiap jawaban dengan kata-kata sendiri sambil
   membuka berkas yang disebut.
-- Tahap 16 (PPT): slide 14 memakai `02-pagi`, `04-senja`, `08-malam`, `05-hujan`, dan `10-mode-edukasi`. Slide 16
-  memakai tabel F01–F20, dan slide 17 memakai tabel performa dan resolusi dari `docs/hasil-uji.md`.
-- Demo: latih `docs/naskah-demo.md` dua kali dengan stopwatch. Bila video demonstrasi tetap diminta sebagai luaran,
+- Presentasi: latih `naskah-presentasi.md` dua kali dengan stopwatch memakai Presenter View, termasuk perpindahan ke
+  Chrome untuk demo slide 18. Bila hasil Uji performa Anda berbeda, ubah angka grafik slide 19 (klik kanan grafik ›
+  Edit Data) dan kalimat slide 19–20.
+- Demo: latih `naskah-demo.md` dua kali dengan stopwatch. Bila video demonstrasi tetap diminta sebagai luaran,
   naskah yang sama bisa dipakai untuk merekam sendiri (`Cmd + Shift + 5`), dan rekaman disimpan di luar repositori.
 - Pulau Baru masih menahan layar 0,12–0,22 detik (membangun pulau ditambah frame berikutnya). Bila terasa mengganggu,
   pembuatannya bisa dibagi ke beberapa frame.
-- Nama dan NRP tertulis di `p.start-author` (`index.html`), `author` (`package.json`), `README.md`, dan `LICENSE`.
-  Bila ada yang berubah, ubah keempatnya.
+- Nama dan NRP tertulis di `p.start-author` (`index.html`), `author` (`package.json`), `README.md`, dan `LICENSE`,
+  serta slide 1 dan 22 PPT. Bila ada yang berubah, ubah semuanya.

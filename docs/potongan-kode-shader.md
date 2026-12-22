@@ -1,6 +1,6 @@
 # Potongan Kode untuk Slide
 
-Bahan untuk slide 8 (matriks MVP), 11 (pencahayaan dan shader Phong), dan 13 (fitur bonus). Semua potongan diambil
+Bahan untuk slide 8 (matriks MVP), 10 (pencahayaan dan shader Phong), dan 13–16 (fitur bonus). Semua potongan diambil
 dari kode program. Tanda `…` berarti ada baris yang dilewati supaya muat di slide. Nama berkas dan fungsi ditulis di
 baris pertama setiap potongan, jadi potongan mudah dicari bila dosen meminta melihat kode lengkapnya.
 

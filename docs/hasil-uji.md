@@ -35,11 +35,11 @@ Anda (rencana Tahap 13 langkah 2).
 | F16 | Phong ka/kd/ks/α | Gong terlihat seperti logam atau plastik | Piksel kilap (kecerahan > 220) di area gong: Perunggu 150, Logam mengilap 58 (kilap kecil dan tajam), Plastik 125 (kilap lebar dan redup). ks 0 menghilangkan kilap (0 piksel), ks 0,96 memperbesarnya (1.743 piksel). | Lolos | | |
 | F17 | Tombol M | Minimap muncul dan hilang, ikon Penjaga bergerak | M menyembunyikan dan menampilkan minimap. Setelah berlari 14,8 m, ikon Penjaga berada di posisi karakter (−9,8; −11,7). | Lolos | | |
 | F18 | Mengubah ukuran jendela | Tidak terdistorsi, UI menyesuaikan | Pada 1280×720, 1024×768, 768×1024, dan 375×812, rasio aspek kamera sama dengan rasio kanvas. Di ponsel, layar pembuka menampilkan petunjuk sentuh dan panel Pengaturan mulai terlipat. | Lolos | | |
-| F19 | Tablet atau ponsel | Orbit dan cubit zoom bekerja | Chrome 159 dengan emulasi ponsel 390×844 (5 titik sentuh). Geser satu jari 170 px memutar kamera 1,26 rad. Cubit membesar: jarak 126 → 35 m; cubit mengecil: 35 → 186 m. Geser dua jari menggeser target kamera. Joystick setengah: berjalan; joystick ke tepi: berlari. Tombol Lompat dan Lempar bekerja. Ketuk layar keluar dari tur. | Lolos (emulasi) | Ponsel sungguhan: | |
+| F19 | Tablet atau ponsel | Orbit dan cubit zoom bekerja | Chrome 159 dengan emulasi ponsel 390×844 (5 titik sentuh). Geser satu jari 170 px memutar kamera 1,26 rad. Cubit membesar: jarak 126 → 35 m; cubit mengecil: 35 → 186 m. Geser dua jari menggeser target kamera. Joystick setengah: berjalan; joystick ke tepi: berlari. Tombol Lompat dan Lempar bekerja. Ketuk layar keluar dari tur. | Lolos (emulasi) | Ponsel sungguhan: berjalan lancar | |
 | F20 | Tombol P | Animasi berhenti dan berjalan lagi | Selama 2 detik dijeda, waktu animasi, kincir, jam, karakter, dan camar tidak berubah, dan HUD menampilkan "Animasi dijeda". P lagi menjalankan semuanya kembali (waktu bertambah 2,0 detik dalam 2 detik). | Lolos | | |
 
-Ringkasan: 20 dari 20 skenario lolos di browser bawaan dan Chrome 159. F19 baru diuji dengan emulasi sentuh, jadi
-ponsel sungguhan tetap perlu dicoba.
+Ringkasan: 20 dari 20 skenario lolos di browser bawaan dan Chrome 159. F19 diukur dengan emulasi sentuh, lalu
+program dicoba di ponsel sungguhan lewat kode QR dan berjalan lancar (laporan Faizal, 23 Desember 2026).
 
 ## 2. Uji performa (Bagian 9.2)
 
@@ -78,9 +78,9 @@ Pengukuran pembanding yang sudah ada:
 | Chrome 159, emulasi ponsel tegak | 390×844, devicePixelRatio 2 | `pointer: coarse` aktif, petunjuk sentuh tampil, panel Pengaturan terlipat. Di Mode Penjaga joystick, tombol E/L/Lompat, dan minimap tidak saling menutupi. 60 FPS. |
 | Chrome 159, emulasi ponsel mendatar | 844×390, devicePixelRatio 2 | Rasio aspek benar, tidak ada elemen di luar layar, joystick dan tombol tetap terjangkau. |
 | Chromium 156 (browser bawaan) | 1280×720, 1024×768, 768×1024, 375×812 | Lihat F18. |
-| Safari | resolusi bawaan | Belum diuji (bagian Anda). |
+| Safari | — | Dibuka dari GitHub Pages, berjalan lancar (laporan Faizal, 23 Desember 2026). FPS dan F01–F20 per skenario belum dicatat. |
 | Firefox (opsional) | resolusi bawaan | Belum diuji. |
-| Ponsel sungguhan | — | Belum diuji. Buka lewat Wi-Fi yang sama: jalankan `npm run dev -- --host`, lalu buka alamat "Network" yang ditampilkan Vite di browser ponsel. |
+| Ponsel sungguhan | — | Dibuka dengan memindai kode QR ke GitHub Pages, berjalan lancar (laporan Faizal, 23 Desember 2026). Tipe ponsel dan FPS belum dicatat. |
 | Proyektor sungguhan | — | Belum diuji. Hasil 1280×720 dan 1920×1080 di atas adalah simulasinya. |
 
 ## 4. Temuan dan perbaikan
@@ -102,7 +102,7 @@ Semua berukuran 1920×1080 (kecuali ponsel), lengkap dengan HUD, di `docs/screen
 | Berkas | Isi | Saran slide |
 |---|---|---|
 | `01-layar-pembuka.jpg` | Layar pembuka dengan judul, kontrol, dan tombol Mulai | Judul atau demo |
-| `02-pagi.jpg`, `03-siang.jpg`, `04-senja.jpg` | Pulau pukul 07.00, 12.00, dan 17.45 | Galeri (slide 14), pencahayaan |
+| `02-pagi.jpg`, `03-siang.jpg`, `04-senja.jpg` | Pulau pukul 07.00, 12.00, dan 17.45 | Galeri (slide 17), pencahayaan |
 | `05-hujan.jpg` | Hujan dan kabut | Galeri, partikel |
 | `06-mode-tur.jpg` | Mode Tur dengan keterangan stasiun | Kamera |
 | `07-kembang-api.jpg` | Kembang api setelah 8 lentera menyala | Misi, partikel |
@@ -112,7 +112,7 @@ Semua berukuran 1920×1080 (kecuali ponsel), lengkap dengan HUD, di `docs/screen
 | `11-gong-phong.jpg` | Gong dari dekat dengan slider ka/kd/ks/α | Shader Phong |
 | `12-penjaga-dekat-lentera.jpg`, `13-menyalakan-lentera.jpg` | Penjaga Lentera senja hari sebelum dan sesudah menekan E | Interaksi, misi |
 | `14-bantuan.jpg` | Jendela Bantuan | UI |
-| `15-uji-performa.jpg` | Hasil Uji performa di 1920×1080 | Evaluasi (slide 17) |
+| `15-uji-performa.jpg` | Hasil Uji performa di 1920×1080 | Evaluasi (slide 19) |
 | `16-ponsel-jelajah.jpg`, `17-ponsel-penjaga.jpg` | Tampilan ponsel: Mode Jelajah, serta joystick dan tombol sentuh | Kompatibilitas |
 
 ## 6. Uji ulang oleh Anda

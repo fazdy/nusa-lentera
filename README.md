@@ -5,7 +5,9 @@
 Final Project mata kuliah Grafika Komputer (D), Departemen Teknik Informatika ITS.
 Disusun oleh **Faizal Aldy Armiriawan** (NRP 5025231266).
 
-![Nusa Lentera pada pagi hari](docs/screenshot/02-pagi.jpg)
+**Coba langsung di browser: <https://fazdy.github.io/nusa-lentera/>** (desktop atau ponsel, tanpa instalasi)
+
+[![Nusa Lentera pada pagi hari](docs/screenshot/02-pagi.jpg)](https://fazdy.github.io/nusa-lentera/)
 
 Senja hampir tiba di sebuah pulau kecil. Pengguna menjelajahi desa pesisir dengan rumah limasan, mercusuar, kincir
 angin, dan perahu jukung, lalu berperan sebagai **Penjaga Lentera** yang menyalakan delapan lentera desa. Setelah
@@ -70,8 +72,10 @@ untuk lentera, dan tombol **Uji performa** yang mengukur empat skenario dalam ±
 
 ## Menjalankan
 
-Kebutuhan: [Node.js](https://nodejs.org/) 20.19 atau 22.12 ke atas, dan browser dengan WebGL 2 (Chrome, Edge, Safari,
-atau Firefox terbaru).
+**Tanpa instalasi:** buka <https://fazdy.github.io/nusa-lentera/> di browser dengan WebGL 2.
+
+**Di komputer sendiri:** butuh [Node.js](https://nodejs.org/) 20.19 atau 22.12 ke atas, dan browser dengan WebGL 2
+(Chrome, Edge, Safari, atau Firefox terbaru).
 
 ```bash
 npm install
@@ -191,7 +195,9 @@ Penjelasan setiap modul, alur data, rumus, dan daftar pertanyaan tanya jawab ada
 ## Pengujian
 
 Dua puluh skenario uji fungsional di Chromium 156 dan Chrome 159 lolos semua; uji sentuh dilakukan dengan emulasi
-ponsel. Pada resolusi proyektor 1280×720 dan 1920×1080 (devicePixelRatio 1), keempat skenario uji performa berjalan
+ponsel. Situs GitHub Pages juga sudah dicoba di Safari dan ponsel sungguhan, dan berjalan lancar.
+
+Pada resolusi proyektor 1280×720 dan 1920×1080 (devicePixelRatio 1), keempat skenario uji performa berjalan
 58–60 FPS. Di layar Retina MacBook 1440×820 dengan pixel ratio 1,5, pengaturan bawaan berjalan 42–46 FPS.
 
 Perangkat uji: MacBook Pro 2020 (Intel Core i5, Intel Iris Plus Graphics 645, RAM 8 GB). Tabel lengkap ada di
@@ -219,7 +225,6 @@ Perangkat uji: MacBook Pro 2020 (Intel Core i5, Intel Iris Plus Graphics 645, RA
 | [docs/hasil-uji.md](docs/hasil-uji.md) | Uji fungsional F01–F20, performa, resolusi, dan perbaikan |
 | [docs/potongan-kode-shader.md](docs/potongan-kode-shader.md) | Potongan kode shader, partikel, dan fisika untuk slide |
 | [docs/kuesioner-sus.md](docs/kuesioner-sus.md) | Kuesioner kegunaan (System Usability Scale) |
-| [docs/naskah-demo.md](docs/naskah-demo.md) | Naskah narasi demo (±9 menit) dan versi singkat 2 menit |
 | [docs/panduan-git.md](docs/panduan-git.md) | Langkah git, GitHub, dan GitHub Pages |
 
 ## Kredit dan referensi
