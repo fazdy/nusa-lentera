@@ -825,10 +825,13 @@ Catatan ini menjadi bahan README, PANDUAN-KODE, dan slide "Tantangan dan Solusi"
 - Koreksi pada versi 22 slide: slide 10 menyebut Phong untuk "anyaman bambu", padahal gedek (anyaman) memakai
   MeshStandardMaterial. MeshPhongMaterial (`Materials.bamboo`) dipakai tiang lentera dan cadik perahu. Slide dan naskahnya
   sudah dibetulkan.
-- Versi final (23 Desember 2026): `Presentasi-Nusa-Lentera_final.pptx` dan `.pdf` (21 slide) serta
-  `naskah-presentasi_final.md` (14:15), direvisi dari versi 20 slide. Ditambahkan slide 14 "Pemenuhan ketentuan" (7 unsur
-  minimum, 6 syarat kompleksitas, 4 bonus). Hasil uji Safari dan ponsel sungguhan dari Faizal dimasukkan ke slide 16–19,
+- Versi final (23 Desember 2026): `Presentasi-Nusa-Lentera_final.pptx` dan `.pdf` (20 slide) serta
+  `naskah-presentasi_final.md` (12:25), direvisi dari versi 20 slide. Ditambahkan slide 14 "Pemenuhan ketentuan" (7 unsur
+  minimum, 6 syarat kompleksitas, 4 bonus). Hasil uji Safari dan ponsel sungguhan dari Faizal dimasukkan ke slide 16–18,
   dan saran "uji di ponsel dan Safari" diganti "ringankan Mode Edukasi" (26–33 FPS, `docs/hasil-uji.md` bagian 2).
+  Slide "Demo langsung" dihapus: PPT ditutup dengan tanya jawab di slide 20, lalu demo lengkap berjalan terpisah di Chrome.
+  `naskah-demo.md` dilengkapi menjadi 15 adegan (9:20); tambahannya tekstur UV, shader laut dan langit, fisika kelapa, dan
+  sakelar lampu point dan spot di malam hari.
 
 ## Catatan untuk tahap berikutnya
 
@@ -843,12 +846,12 @@ Catatan ini menjadi bahan README, PANDUAN-KODE, dan slide "Tantangan dan Solusi"
   (23 Desember 2026).
 - Tanya jawab: pelajari `PANDUAN-KODE.md` bagian 2–5 dan coba jelaskan setiap jawaban dengan kata-kata sendiri sambil
   membuka berkas yang disebut.
-- Presentasi: latih `naskah-presentasi.md` dua kali dengan stopwatch memakai Presenter View, termasuk perpindahan ke
-  Chrome untuk demo slide 18. Bila hasil Uji performa Anda berbeda, ubah angka grafik slide 19 (klik kanan grafik ›
-  Edit Data) dan kalimat slide 19–20.
+- Presentasi: latih `naskah-presentasi_final.md` dua kali dengan stopwatch memakai Presenter View, termasuk perpindahan ke
+  Chrome setelah slide 20. Bila hasil Uji performa Anda berbeda, ubah angka grafik slide 17 (klik kanan grafik ›
+  Edit Data) dan kalimat slide 17–18.
 - Demo: latih `naskah-demo.md` dua kali dengan stopwatch. Bila video demonstrasi tetap diminta sebagai luaran,
   naskah yang sama bisa dipakai untuk merekam sendiri (`Cmd + Shift + 5`), dan rekaman disimpan di luar repositori.
 - Pulau Baru masih menahan layar 0,12–0,22 detik (membangun pulau ditambah frame berikutnya). Bila terasa mengganggu,
   pembuatannya bisa dibagi ke beberapa frame.
 - Nama dan NRP tertulis di `p.start-author` (`index.html`), `author` (`package.json`), `README.md`, dan `LICENSE`,
-  serta slide 1 dan 22 PPT. Bila ada yang berubah, ubah semuanya.
+  serta slide 1 dan 20 PPT versi final. Bila ada yang berubah, ubah semuanya.
